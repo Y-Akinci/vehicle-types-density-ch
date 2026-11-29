@@ -1,12 +1,5 @@
-"""Automatische explorative Auswertung und Karten des Kantons Zürich."""
-
 from pathlib import Path
 
-import geopandas as gpd
-import matplotlib
-import numpy as np
-
-matplotlib.use("Agg")
 import geopandas as gpd
 import matplotlib.pyplot as plt
 import numpy as np
