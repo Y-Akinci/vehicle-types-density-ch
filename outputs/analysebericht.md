@@ -4,37 +4,66 @@
 
 Wir betrachten die Personenwagen in den 160 Gemeinden des Kantons Zürich von 2010 bis 2024. Die Zahlen stammen aus den drei CSV-Dateien in `data/raw/`. Die Gemeindegrenzen kommen von [swisstopo](https://data.geo.admin.ch/ch.swisstopo.swissboundaries3d/swissboundaries3d_2026-01/swissboundaries3d_2026-01_2056_5728.gpkg.zip) und haben den Stand vom 1. Januar 2026.
 
-Die Einwohnerdichte gibt an, wie viele Menschen auf einem Quadratkilometer wohnen. Die PKW-Quote gibt an, wie viele Personenwagen es pro 1'000 Einwohner gibt. Jede Karte hat ihre eigene Farbskala, die Farben verschiedener Karten lassen sich also nicht direkt vergleichen.
+Wir unterscheiden vier Antriebsarten. Elektro sind reine Elektroautos. Hybrid umfasst alle Benzin- und Dieselhybride, auch Plug-in-Hybride. Dazu kommen Benzin und Diesel. Gas, Wasserstoff und andere Antriebe zählen zum Gesamtbestand, wir zeigen sie aber nicht einzeln, weil sie zusammen nur etwa ein halbes Prozent ausmachen.
 
-Benzin- und Dieselhybride zählen wir zusammen und trennen nur zwischen Normal-Hybrid und Plug-in-Hybrid. Gas, Wasserstoff und andere Antriebe fassen wir unter «Sonstige» zusammen.
+Die Einwohnerdichte gibt an, wie viele Menschen auf einem Quadratkilometer wohnen. In allen Grafiken hat jede Antriebsart dieselbe Farbe. Das Jahr 2010 ist immer grau, damit 2024 im Vordergrund steht.
 
-## Kanton Zürich 2024
+## Antriebsarten im Kanton
 
-Im Kanton wohnen 1'620'020 Menschen und es gibt 763'711 Personenwagen. Das sind 471 Autos pro 1'000 Einwohner.
+Im Jahr 2024 wohnen im Kanton 1'620'020 Menschen und es gibt 763'711 Personenwagen. Das sind 471 Autos pro 1'000 Einwohner.
 
-Im [Streudiagramm zur PKW-Quote](figures/einwohnerdichte_und_pkw_2010_2024.png) steht jeder Punkt für eine Gemeinde. Es vergleicht 2010 und 2024 auf denselben Achsen.
+![Anteile der Antriebsarten im Kanton Zürich](figures/antriebsanteile_kanton.png)
 
-Die [Grafik zu den Antriebsanteilen](figures/einwohnerdichte_und_antriebsanteile_2010_2024.png) zeigt für jede Antriebsart, wie gross ihr Anteil an den Autos einer Gemeinde ist. Die Linien zeigen den Trend. Sie sind mit einer linearen Regression auf die logarithmierte Dichte berechnet. Der Spearman-Wert ρ zeigt, wie gut die Reihenfolge der Gemeinden nach Dichte mit ihrer Reihenfolge nach Anteil übereinstimmt.
+Benzin bleibt die häufigste Antriebsart, verliert aber seit 2010 stetig an Anteil. Diesel nahm bis etwa 2018 zu und geht seither zurück. Hybride und Elektroautos waren lange kaum vorhanden und wachsen erst seit etwa 2018 deutlich.
 
 | Antriebsart | Personenwagen | Anteil |
 | --- | --- | --- |
+| Elektro | 40'959 | 5.4 % |
+| Hybrid | 83'222 | 10.9 % |
 | Benzin | 441'458 | 57.8 % |
 | Diesel | 194'083 | 25.4 % |
-| Elektrisch | 40'959 | 5.4 % |
-| Normal-Hybrid | 64'502 | 8.4 % |
-| Plug-in-Hybrid | 18'720 | 2.5 % |
 | Sonstige | 3'989 | 0.5 % |
+
+## Wo die Menschen dicht wohnen
+
+![Karte der Einwohnerdichte](figures/karte_einwohnerdichte_2024.png)
+
+Am dichtesten besiedelt sind die Stadt Zürich und die Gemeinden im Limmattal und im Glattal. Die Farbskala ist logarithmisch, weil die Dichte von etwa 70 bis fast 5'000 Einwohnern pro km² reicht.
+
+## Autos pro Kopf
+
+![Karte der Personenwagen pro 1'000 Einwohner](figures/karte_pkw_2024.png)
+
+In dicht besiedelten Gemeinden gibt es weniger Autos pro Kopf, am wenigsten in der Stadt Zürich. Würden wir die Anzahl Elektroautos direkt vergleichen, hätten ländliche Gemeinden allein wegen der vielen Autos einen Vorsprung. Deshalb vergleichen wir in den folgenden Grafiken immer den Anteil einer Antriebsart am Bestand der Gemeinde. Kloten fällt durch besonders viele Autos auf, wahrscheinlich wegen der Mietwagen am Flughafen.
+
+## Antriebsanteile und Dichte
+
+![Einwohnerdichte und Antriebsanteile](figures/einwohnerdichte_und_antriebsanteile_2010_2024.png)
+
+Jeder Punkt ist eine Gemeinde. Die Linie zeigt den Trend. Spearman ρ zeigt, wie gut die Reihenfolge der Gemeinden nach Dichte mit ihrer Reihenfolge nach Anteil übereinstimmt. Ein Wert von +1 heisst, dass der Anteil mit der Dichte immer steigt, 0 heisst kein Zusammenhang und -1, dass er immer sinkt.
+
+Im Jahr 2024 gibt es in dichten Gemeinden deutlich mehr Hybride und etwas weniger Benziner. Bei Elektro und Diesel ist der Zusammenhang schwach.
+
+## Veränderung über die Zeit
+
+![Spearman ρ über die Zeit](figures/spearman_ueber_zeit.png)
+
+Der Zusammenhang zwischen Dichte und Hybridanteil wird seit etwa 2018 immer stärker. Diesel war 2010 in dichten Gemeinden eher häufiger, heute ist es umgekehrt. Bei Benzin bleibt der Zusammenhang über die ganze Zeit leicht negativ. Beim Elektroanteil gibt es nie einen deutlichen Zusammenhang. Vor etwa 2015 gab es zudem so wenige Elektroautos, dass die Werte dort wenig aussagen.
 
 ## Antriebsanteile nach Dichteklasse
 
-Wir teilen die Gemeinden nach ihrer Einwohnerdichte im Jahr 2024 in vier gleich grosse Gruppen ein. Jede Gemeinde bleibt in allen Jahren in derselben Gruppe. Die Tabelle zeigt für jede Gruppe den Median der Antriebsanteile im Jahr 2024. Wir nehmen den Median statt des Durchschnitts, weil einzelne Ausreisser ihn kaum verschieben.
+Wir teilen die Gemeinden nach ihrer Einwohnerdichte im Jahr 2024 in vier gleich grosse Gruppen mit je 40 Gemeinden ein. Tief sind die am dünnsten besiedelten Gemeinden, hoch die am dichtesten besiedelten. Jede Gemeinde bleibt in allen Jahren in derselben Gruppe. Wir zeigen den Median statt des Durchschnitts, weil einzelne Ausreisser ihn kaum verschieben.
 
-| Dichteklasse | Benzin | Diesel | Elektrisch | Normal-Hybrid | Plug-in-Hybrid | Sonstige |
-| --- | --- | --- | --- | --- | --- | --- |
-| tief | 61.5 % | 26.5 % | 4.4 % | 5.5 % | 1.7 % | 0.5 % |
-| mittel-tief | 60.8 % | 24.1 % | 5.8 % | 6.8 % | 1.9 % | 0.5 % |
-| mittel-hoch | 60.0 % | 24.8 % | 5.3 % | 7.3 % | 2.0 % | 0.5 % |
-| hoch | 59.6 % | 24.7 % | 5.1 % | 8.3 % | 2.5 % | 0.5 % |
+![Antriebsanteile nach Dichteklasse](figures/antriebsanteile_nach_dichteklasse.png)
+
+| Dichteklasse | Einwohner pro km² | Elektro | Hybrid | Benzin | Diesel |
+| --- | --- | --- | --- | --- | --- |
+| tief | 74 bis 245 | 4.4 % | 7.2 % | 61.5 % | 26.5 % |
+| mittel-tief | 252 bis 592 | 5.8 % | 8.7 % | 60.8 % | 24.1 % |
+| mittel-hoch | 602 bis 1'166 | 5.3 % | 9.6 % | 60.0 % | 24.8 % |
+| hoch | 1'216 bis 4'965 | 5.1 % | 10.9 % | 59.6 % | 24.7 % |
+
+Der Hybridanteil steigt von der tiefsten zur höchsten Dichteklasse klar an. Beim Elektroanteil liegen die drei dichteren Klassen fast gleichauf, nur die tiefste Klasse liegt etwas darunter.
 
 ## Ausreisser
 
@@ -43,39 +72,30 @@ Als Ausreisser zählt eine Gemeinde, wenn ihr Wert mehr als das 1.5-fache des In
 | Kennzahl | Auffällige Gemeinden |
 | --- | --- |
 | Einwohnerdichte | Zürich, Opfikon, Kilchberg (ZH), Thalwil, Oberengstringen, Schlieren, Dietikon, Wallisellen, Geroldswil |
-| PKW-Quote | Kloten, Zürich |
+| Autos pro Kopf | Kloten, Zürich |
+| Anteil Elektro | Aesch (ZH) |
+| Anteil Hybrid | Opfikon, Rümlang, Kloten, Wallisellen, Dielsdorf |
 | Anteil Benzin | Schleinikon, Truttikon, Dietikon, Otelfingen, Dielsdorf, Urdorf, Schwerzenbach, Kloten, Wallisellen, Schlieren, Rümlang, Opfikon |
 | Anteil Diesel | Schlieren |
-| Anteil Elektrisch | Aesch (ZH) |
-| Anteil Normal-Hybrid | Rümlang, Opfikon, Kloten, Dietlikon |
-| Anteil Plug-in-Hybrid | Opfikon, Erlenbach (ZH), Uitikon, Küsnacht (ZH), Zumikon, Kloten, Zollikon, Herrliberg |
-| Anteil Sonstige | Flurlingen, Dorf, Dättlikon |
 
-Wir behalten alle Ausreisser, weil es echte Werte und keine Fehler sind. Gerade die dichten Gemeinden sind für unsere Frage wichtig. Damit sie das Ergebnis nicht verzerren, arbeiten wir mit dem Median und mit Spearman ρ, das nur die Reihenfolge der Gemeinden vergleicht. Zur Kontrolle berechnen wir ρ einmal mit allen Gemeinden und einmal ohne die Flughafengemeinden Kloten, Opfikon, Rümlang.
+Wir behalten alle Ausreisser, weil es echte Werte und keine Fehler sind. Gerade die dichten Gemeinden sind für unsere Frage wichtig. Damit sie das Ergebnis nicht verzerren, arbeiten wir mit dem Median und mit Spearman ρ, das nur die Reihenfolge der Gemeinden vergleicht. Zur Kontrolle berechnen wir ρ einmal mit allen Gemeinden und einmal ohne die Flughafengemeinden Kloten, Opfikon und Rümlang.
 
 | Antriebsart | ρ mit allen Gemeinden | ρ ohne Flughafengemeinden |
 | --- | --- | --- |
+| Elektro | +0.15 | +0.14 |
+| Hybrid | +0.69 | +0.69 |
 | Benzin | -0.32 | -0.30 |
 | Diesel | -0.14 | -0.16 |
-| Elektrisch | +0.15 | +0.14 |
-| Normal-Hybrid | +0.67 | +0.66 |
-| Plug-in-Hybrid | +0.48 | +0.47 |
-| Sonstige | -0.06 | -0.04 |
 
 Die grösste Abweichung beträgt 0.02. Die Ausreisser verändern das Ergebnis also kaum.
-
-
-## Stadt Zürich
-
-In der Stadt Zürich gab es 137'225 Personenwagen im Jahr 2010 und 138'873 im Jahr 2024. Die [Stadtgrafik](figures/stadt_zuerich_antriebsarten_zeitreihe.png) zeigt, wie sich die einzelnen Antriebsarten entwickelt haben.
 
 ## Grenzen der Auswertung
 
 - Alle früheren Werte sind auf den Gemeindestand 2026 umgerechnet. Die Fläche einer Gemeinde bleibt über alle Jahre gleich.
 - Die Dichte bezieht sich auf die ganze Gemeindefläche, also auch auf Wald, Felder und kleinere Seen. Gemeinden mit viel Wald wirken dadurch weniger dicht, als sie im Siedlungsgebiet sind. Zürichsee und Greifensee gehören zu keiner Gemeinde und zählen nicht mit.
 - Ein Auto ist dort eingelöst, wo der Halter wohnt oder seine Firma ihren Sitz hat, und nicht dort, wo es fährt. Miet-, Leasing- und Firmenwagen erklären die hohen Werte in Kloten, Opfikon und Rümlang rund um den Flughafen.
-- In den ersten Jahren gab es kaum Elektroautos. 2010 hatten 124 von 160 Gemeinden kein einziges, Plug-in-Hybride gibt es erst ab 2012. Vor etwa 2015 sagen Zusammenhänge mit diesen beiden Antrieben deshalb wenig aus.
-- Die Fahrzeugzahlen gelten für den 30. September, die Einwohnerzahlen für den 31. Dezember. Das betrifft nur die PKW-Quote und nicht die Anteile der Antriebsarten.
+- In den ersten Jahren gab es kaum Elektroautos. 2010 hatten 124 von 160 Gemeinden kein einziges, Plug-in-Hybride gibt es erst ab 2012. Vor etwa 2015 sagen Zusammenhänge mit Elektro deshalb wenig aus.
+- Die Fahrzeugzahlen gelten für den 30. September, die Einwohnerzahlen für den 31. Dezember. Das betrifft nur die Autos pro Kopf und nicht die Anteile der Antriebsarten.
 - Zürich und Winterthur haben zusammen 24 % aller Personenwagen im Kanton. Die Anteile für den ganzen Kanton hängen deshalb stark von diesen beiden Städten ab. Beim Vergleich der Gemeinden zählt dagegen jede Gemeinde gleich viel.
 - Wir haben nur den Kanton Zürich untersucht. Für die ganze Schweiz können die Ergebnisse anders aussehen.
 - Wir zählen, wie viele Autos es gibt, und nicht, wie viel sie fahren. Über Fahrleistung und Emissionen sagt die Auswertung nichts.
