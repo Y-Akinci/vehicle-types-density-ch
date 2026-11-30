@@ -17,11 +17,16 @@ Unter Windows aktivierst du die Umgebung mit `.venv\Scripts\Activate.ps1` statt 
 
 ## Was dabei entsteht
 
-Alle Grafiken landen im Ordner `outputs/figures/`. Das sind zwei Zeitreihen, acht Karten für 2024 und zwei Streudiagramme.
+Alle Grafiken landen im Ordner `outputs/figures/`. Es sind sechs Grafiken.
 
-Die eine Zeitreihe zeigt, wie sich die Antriebsarten im ganzen Kanton entwickelt haben, die andere zeigt dasselbe für die Stadt Zürich. Die Karten zeigen für jede Gemeinde die Einwohnerdichte und wie viele Autos es pro 1'000 Einwohner gibt, einmal insgesamt und einmal pro Antriebsart. Die Streudiagramme vergleichen 2010 mit 2024. Sie zeigen, wie die Einwohnerdichte mit der Zahl der Autos und mit den Anteilen der Antriebsarten zusammenhängt.
+1. Die Anteile von Elektro, Hybrid, Benzin und Diesel im ganzen Kanton von 2010 bis 2024.
+2. Eine Karte mit der Einwohnerdichte jeder Gemeinde.
+3. Eine Karte mit der Zahl der Autos pro 1'000 Einwohner.
+4. Streudiagramme, die für jede Gemeinde Dichte und Antriebsanteil in den Jahren 2010 und 2024 vergleichen.
+5. Wie stark der Antriebsanteil in jedem Jahr mit der Dichte zusammenhängt.
+6. Die Antriebsanteile in vier gleich grossen Dichteklassen, 2024 im Vergleich zu 2010.
 
-Ausserdem schreibt die Pipeline den Bericht `outputs/analysebericht.md`. Er fasst die wichtigsten Zahlen zusammen und erklärt, wo die Auswertung an Grenzen stösst.
+Ausserdem schreibt die Pipeline den Bericht `outputs/analysebericht.md`. Er zeigt alle Grafiken, erklärt sie und nennt die Grenzen der Auswertung.
 
 ## Begriffe
 
@@ -29,7 +34,7 @@ Die **Einwohnerdichte** gibt an, wie viele Menschen auf einem Quadratkilometer w
 
 Die **PKW-Quote** gibt an, wie viele Personenwagen es pro 1'000 Einwohner gibt.
 
-Benzin- und Dieselhybride zählen wir zusammen und trennen nur zwischen Normal-Hybrid und Plug-in-Hybrid. Gas, Wasserstoff und andere Antriebe fassen wir unter «Sonstige» zusammen.
+In den Grafiken zeigen wir vier Antriebsarten. Hybrid umfasst alle Benzin- und Dieselhybride, auch Plug-in-Hybride. Gas, Wasserstoff und andere Antriebe zählen zum Gesamtbestand, wir zeigen sie aber nicht einzeln, weil sie zusammen nur etwa ein halbes Prozent ausmachen.
 
 ## Woher die Gemeindegrenzen kommen
 
