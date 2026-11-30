@@ -1,5 +1,3 @@
-"""Grafiken und Analysebericht für den Kanton Zürich."""
-
 from pathlib import Path
 
 import geopandas as gpd
