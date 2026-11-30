@@ -8,6 +8,25 @@ Wir unterscheiden vier Antriebsarten. Elektro sind reine Elektroautos. Hybrid um
 
 Die Einwohnerdichte gibt an, wie viele Menschen auf einem Quadratkilometer wohnen. In allen Grafiken hat jede Antriebsart dieselbe Farbe. Das Jahr 2010 ist immer grau, damit 2024 im Vordergrund steht.
 
+## Vorgehen
+
+**Einlesen.** In den beiden BFS-Dateien steht jede Zeile in Anführungszeichen, und sie haben eine andere Zeichenkodierung als die Geodaten. Wir lesen sie deshalb mit angepasster Kodierung ein und entfernen die Anführungszeichen danach.
+
+**Bereinigen.** Die Einwohnerdatei mischt Schweiz, Kantone, Bezirke und Gemeinden in einer Spalte. Wir behalten nur die Gemeinden. Aus allen drei Dateien lösen wir die BFS-Gemeindenummer heraus. Fehlende Werte gibt es keine, die Pipeline bricht aber ab, falls doch einmal welche auftauchen.
+
+**Gemeindestand.** Wegen Gemeindefusionen haben die drei Dateien nicht denselben Stand. Wir bringen alle auf den Stand vom 1. Januar 2026. Dafür fassen wir 26 alte Gemeindenummern zu 13 neuen zusammen und zählen ihre Werte zusammen.
+
+**Verknüpfen.** Wir verbinden die Dateien über die BFS-Nummer mit einem Left Join, ausgehend von den Fahrzeugdaten. Mit `validate` prüfen wir, dass jede Gemeinde nur einmal Einwohner- und Geodaten hat, und mit `indicator`, dass jede Zeile einen Partner findet. Alle 162'470 Zeilen werden verknüpft. Die 41 Seen und 3 Gebiete ohne Einwohner aus den Geodaten fallen dabei automatisch weg.
+
+**Umformen.** Wir behalten nur die Personenwagen im Kanton Zürich und bringen die Jahresspalten vom Wide- ins Long-Format. Danach berechnen wir für jede Gemeinde und jedes Jahr die Einwohnerdichte, die Anteile der Antriebsarten und die Dichteklasse.
+
+**Was wir daraus gelernt haben**
+
+- Der Gemeindename ist kein guter Schlüssel, weil er unterschiedlich geschrieben sein kann. Die BFS-Nummer ist eindeutig.
+- Ohne einheitlichen Gemeindestand gehen bei einem Join Gemeinden verloren, ohne dass man es merkt. `validate` und `indicator` machen solche Fehler sichtbar.
+- Null ist nicht dasselbe wie fehlend. In der Schweiz hat zum Beispiel Wachseldorn Einwohner, aber seit 2021 kein einziges Auto. Im Kanton Zürich hat jede Gemeinde in jedem Jahr Autos, deshalb lassen sich alle Anteile berechnen.
+- Ausreisser wie die Flughafengemeinden sind echte Werte. Wir löschen sie nicht, sondern arbeiten mit Median und Spearman ρ, die kaum auf einzelne Werte reagieren.
+
 ## Antriebsarten im Kanton
 
 Im Jahr 2024 wohnen im Kanton 1'620'020 Menschen und es gibt 763'711 Personenwagen. Das sind 471 Autos pro 1'000 Einwohner.
