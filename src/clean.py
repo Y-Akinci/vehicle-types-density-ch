@@ -1,10 +1,13 @@
+"""Schritt 2: Rohdaten bereinigen, Gemeindestand 2026"""
+
 import pandas as pd
 
 
+# Zeitraum der Analyse
 ANALYSE_STARTJAHR = 2010
 ANALYSE_ENDJAHR = 2024
 
-# Amtlicher Gemeindestand 01.01.2026 (alte BFS-Nummer -> aktuelle BFS-Nummer).
+# Gemeindefusionen bis 01.01.2026 (alte BFS-Nummer -> neue BFS-Nummer)
 BFS_MAPPING_2026 = {
     700: 6831,    # Moutier
     1057: 1065,   # Honau -> Root
@@ -36,28 +39,34 @@ BFS_MAPPING_2026 = {
 
 
 def anfuehrungszeichen_entfernen(df: pd.DataFrame) -> pd.DataFrame:
+    """Anführungszeichen entfernen"""
     df = df.copy()
+    # Spaltennamen, dann Werte
     df.columns = df.columns.str.replace('"', "", regex=False)
     return df.replace('"', "", regex=True)
 
 
 def bfs_nummern_hinzufuegen(antrieb, einwohner, geo):
+    """Spalte gemeinde_nr (BFS-Nummer) in allen drei Tabellen"""
     antrieb = antrieb.copy()
     einwohner = einwohner.copy()
     geo = geo.copy()
 
-    # Beispiel: "1 Aeugst am Albis"
+    # Antriebsarten: Nummer vor dem Namen, z. B. "1 Aeugst am Albis"
     antrieb["gemeinde_nr"] = (
         antrieb["Gemeinde"]
         .str.extract(r"^(\d+)", expand=False)
         .astype("Int64")
     )
+    # Nummer aus dem Namen entfernen
     antrieb["Gemeinde"] = (
         antrieb["Gemeinde"]
         .str.replace(r"^\d+\s*", "", regex=True)
         .str.strip()
     )
 
+    # Einwohner: Nummer nach sechs Punkten, z. B. "......0001 Aeugst am Albis"
+    # Schweiz, Kantone, Bezirke ohne Punkte -> keine Nummer
     gemeinde_spalte = "Kanton (-) / Bezirk (>>) / Gemeinde (......)"
     einwohner["gemeinde_nr"] = (
         einwohner[gemeinde_spalte]
@@ -65,7 +74,7 @@ def bfs_nummern_hinzufuegen(antrieb, einwohner, geo):
         .astype("Int64")
     )
 
-    # GDENR ist in der Geografiedatei bereits die BFS-Nummer.
+    # Geodaten: Nummer in Spalte GDENR
     geo["gemeinde_nr"] = (
         pd.to_numeric(geo["GDENR"], errors="coerce")
         .astype("Int64")
@@ -75,12 +84,15 @@ def bfs_nummern_hinzufuegen(antrieb, einwohner, geo):
 
 
 def gemeindestand_vereinheitlichen(antrieb, einwohner, geo):
+    """Antriebsarten und Einwohner auf Gemeindestand 2026"""
     antrieb = antrieb.copy()
     einwohner = einwohner.copy()
 
+    # Fusionen: alte Nummer -> neue Nummer
     antrieb["gemeinde_nr"] = antrieb["gemeinde_nr"].replace(BFS_MAPPING_2026)
     einwohner["gemeinde_nr"] = einwohner["gemeinde_nr"].replace(BFS_MAPPING_2026)
 
+    # Einheitliche Gemeindenamen aus den Geodaten
     gemeindenamen = geo.set_index("gemeinde_nr")["GDENAME"]
     antrieb["Gemeinde"] = (
         antrieb["gemeinde_nr"]
@@ -88,6 +100,7 @@ def gemeindestand_vereinheitlichen(antrieb, einwohner, geo):
         .fillna(antrieb["Gemeinde"])
     )
 
+    # Jahresspalten 2010 bis 2024 als Zahlen
     jahr_spalten = [
         spalte
         for spalte in antrieb.columns
@@ -98,15 +111,18 @@ def gemeindestand_vereinheitlichen(antrieb, einwohner, geo):
         pd.to_numeric,
         errors="coerce",
     )
+    # Abbruch bei fehlenden Werten
     if antrieb[jahr_spalten].isna().any().any():
         raise ValueError("Antrieb enthält fehlende oder ungültige Jahreswerte.")
 
+    # Fusionierte Gemeinden zusammenzählen
     gruppen = ["gemeinde_nr", "Gemeinde", "Fahrzeuggruppe", "Treibstoff"]
     antrieb = (
         antrieb
         .groupby(gruppen, as_index=False, dropna=False)[jahr_spalten]
         .sum()
     )
+    # Ursprüngliche Spaltenreihenfolge
     antrieb = antrieb[
         ["Gemeinde", "Fahrzeuggruppe", "Treibstoff", *jahr_spalten, "gemeinde_nr"]
     ]
@@ -115,21 +131,27 @@ def gemeindestand_vereinheitlichen(antrieb, einwohner, geo):
 
 
 def einwohner_umformen(einwohner: pd.DataFrame) -> pd.DataFrame:
+    """Einwohner: eine Zeile pro Gemeinde, eine Spalte pro Jahr"""
     einwohner = einwohner.copy()
+    # Jahr und Einwohnerzahl als Zahlen
     einwohner["Jahr"] = pd.to_numeric(einwohner["Jahr"], errors="coerce")
     einwohner["Staatsangehörigkeit - Total"] = pd.to_numeric(
         einwohner["Staatsangehörigkeit - Total"],
         errors="coerce",
     )
+    # Abbruch bei fehlendem Jahr
     if einwohner.loc[einwohner["gemeinde_nr"].notna(), "Jahr"].isna().any():
         raise ValueError("Einwohner enthält fehlende oder ungültige Jahre.")
+    # Nur Jahre 2010 bis 2024, nur Gemeinden
     einwohner = einwohner[
         einwohner["Jahr"].between(ANALYSE_STARTJAHR, ANALYSE_ENDJAHR)
     ]
     einwohner = einwohner.dropna(subset=["gemeinde_nr"])
+    # Abbruch bei fehlender Einwohnerzahl
     if einwohner["Staatsangehörigkeit - Total"].isna().any():
         raise ValueError("Einwohner enthält fehlende oder ungültige Zahlen.")
 
+    # Long -> Wide, Fusionen werden summiert
     return (
         einwohner
         .pivot_table(
@@ -145,6 +167,8 @@ def einwohner_umformen(einwohner: pd.DataFrame) -> pd.DataFrame:
 
 
 def daten_bereinigen(antrieb, einwohner, geo):
+    """Alle Bereinigungsschritte nacheinander"""
+    # Anführungszeichen entfernen
     antrieb = anfuehrungszeichen_entfernen(antrieb)
     einwohner = anfuehrungszeichen_entfernen(einwohner)
     geo = anfuehrungszeichen_entfernen(geo)
