@@ -365,6 +365,10 @@ def bericht_schreiben(gemeinden, antriebe, datei):
     robustheit, abweichung = tabelle_robustheit(aktuell)
     start, ende = ANALYSE_STARTJAHR, ANALYSE_ENDJAHR
 
+    # Zahlen für das Fazit
+    rho = spearman_pro_jahr(gemeinden)
+    median = median_pro_dichteklasse(aktuell)
+
     # Platzhalter in {} werden mit Zahlen gefüllt
     text = f"""# Analysebericht Kanton Zürich
 
@@ -378,9 +382,9 @@ Die Einwohnerdichte gibt an, wie viele Menschen auf einem Quadratkilometer wohne
 
 ## Vorgehen
 
-**Einlesen.** In den beiden BFS-Dateien steht jede Zeile in Anführungszeichen, und sie haben eine andere Zeichenkodierung als die Geodaten. Wir lesen sie deshalb mit angepasster Kodierung ein und entfernen die Anführungszeichen danach.
+**Einlesen.** In den Dateien zu Fahrzeugen und Einwohnern steht jede Zeile in Anführungszeichen, und sie haben eine andere Zeichenkodierung als die Geodaten. Wir lesen sie deshalb mit angepasster Kodierung ein und entfernen die Anführungszeichen danach.
 
-**Bereinigen.** Die Einwohnerdatei mischt Schweiz, Kantone, Bezirke und Gemeinden in einer Spalte. Wir behalten nur die Gemeinden. Aus allen drei Dateien lösen wir die BFS-Gemeindenummer heraus. Fehlende Werte gibt es keine, die Pipeline bricht aber ab, falls doch einmal welche auftauchen.
+**Bereinigen.** Die Einwohnerdatei mischt Schweiz, Kantone, Bezirke und Gemeinden in einer Spalte. Wir behalten nur die Gemeinden. Bei den Fahrzeugen und Einwohnern steckt die BFS-Gemeindenummer im Gemeindenamen, dort lösen wir sie mit Regex heraus. Bei den Geodaten hat sie schon eine eigene Spalte. Fehlende Werte gibt es keine, die Pipeline bricht aber ab, falls doch einmal welche auftauchen.
 
 **Gemeindestand.** Wegen Gemeindefusionen haben die drei Dateien nicht denselben Stand. Wir bringen alle auf den Stand vom 1. Januar 2026. Dafür fassen wir 26 alte Gemeindenummern zu 13 neuen zusammen und zählen ihre Werte zusammen.
 
@@ -463,6 +467,18 @@ Die grösste Abweichung beträgt {abweichung:.2f}. Die Ausreisser verändern das
 - Zürich und Winterthur haben zusammen 24 % aller Personenwagen im Kanton. Die Anteile für den ganzen Kanton hängen deshalb stark von diesen beiden Städten ab. Beim Vergleich der Gemeinden zählt dagegen jede Gemeinde gleich viel.
 - Wir haben nur den Kanton Zürich untersucht. Für die ganze Schweiz können die Ergebnisse anders aussehen.
 - Wir zählen, wie viele Autos es gibt, und nicht, wie viel sie fahren. Über Fahrleistung und Emissionen sagt die Auswertung nichts.
+
+## Fazit
+
+Unsere Frage war, ob die Anteile der Antriebsarten mit der Einwohnerdichte zusammenhängen und wie sich das von {start} bis {ende} verändert hat.
+
+- **Ja, vor allem bei den Hybriden.** Je dichter eine Gemeinde besiedelt ist, desto höher ist ihr Hybridanteil. Spearman ρ liegt {ende} bei {rho.loc[ende, "Hybrid"]:+.2f}. In der höchsten Dichteklasse sind {median.loc["hoch", "Hybrid"]:.1f} % der Personenwagen Hybride, in der tiefsten {median.loc["tief", "Hybrid"]:.1f} %.
+- **Benzin hat in dichten Gemeinden einen etwas kleineren Anteil** (ρ = {rho.loc[ende, "Benzin"]:+.2f}).
+- **Bei Elektro gibt es kaum einen Zusammenhang** (ρ = {rho.loc[ende, "Elektro"]:+.2f}). Elektroautos sind in dichten Gemeinden nicht deutlich häufiger als auf dem Land.
+- **Der Zusammenhang hat sich verändert.** Beim Hybridanteil wird er seit etwa 2018 deutlich stärker, von {rho.loc[2018, "Hybrid"]:+.2f} auf {rho.loc[ende, "Hybrid"]:+.2f}. Beim Diesel hat er sich umgedreht, von {rho.loc[start, "Diesel"]:+.2f} im Jahr {start} auf {rho.loc[ende, "Diesel"]:+.2f} im Jahr {ende}.
+- **Die Ergebnisse sind stabil.** Ohne die Flughafengemeinden ändert sich ρ um höchstens {abweichung:.2f}.
+
+Dicht besiedelte und ländliche Gemeinden unterscheiden sich also vor allem beim Hybridanteil und kaum beim Elektroanteil. Unsere Daten zeigen nur einen Zusammenhang und keine Ursache. Ob zum Beispiel Einkommen, Ladestationen oder Firmenwagen dahinterstecken, können wir damit nicht sagen. Ausserdem vergleichen wir Gemeinden und nicht einzelne Menschen.
 """
     datei.write_text(text, encoding="utf-8")
 

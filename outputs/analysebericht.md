@@ -10,9 +10,9 @@ Die Einwohnerdichte gibt an, wie viele Menschen auf einem Quadratkilometer wohne
 
 ## Vorgehen
 
-**Einlesen.** In den beiden BFS-Dateien steht jede Zeile in Anführungszeichen, und sie haben eine andere Zeichenkodierung als die Geodaten. Wir lesen sie deshalb mit angepasster Kodierung ein und entfernen die Anführungszeichen danach.
+**Einlesen.** In den Dateien zu Fahrzeugen und Einwohnern steht jede Zeile in Anführungszeichen, und sie haben eine andere Zeichenkodierung als die Geodaten. Wir lesen sie deshalb mit angepasster Kodierung ein und entfernen die Anführungszeichen danach.
 
-**Bereinigen.** Die Einwohnerdatei mischt Schweiz, Kantone, Bezirke und Gemeinden in einer Spalte. Wir behalten nur die Gemeinden. Aus allen drei Dateien lösen wir die BFS-Gemeindenummer heraus. Fehlende Werte gibt es keine, die Pipeline bricht aber ab, falls doch einmal welche auftauchen.
+**Bereinigen.** Die Einwohnerdatei mischt Schweiz, Kantone, Bezirke und Gemeinden in einer Spalte. Wir behalten nur die Gemeinden. Bei den Fahrzeugen und Einwohnern steckt die BFS-Gemeindenummer im Gemeindenamen, dort lösen wir sie mit Regex heraus. Bei den Geodaten hat sie schon eine eigene Spalte. Fehlende Werte gibt es keine, die Pipeline bricht aber ab, falls doch einmal welche auftauchen.
 
 **Gemeindestand.** Wegen Gemeindefusionen haben die drei Dateien nicht denselben Stand. Wir bringen alle auf den Stand vom 1. Januar 2026. Dafür fassen wir 26 alte Gemeindenummern zu 13 neuen zusammen und zählen ihre Werte zusammen.
 
@@ -118,3 +118,15 @@ Die grösste Abweichung beträgt 0.02. Die Ausreisser verändern das Ergebnis al
 - Zürich und Winterthur haben zusammen 24 % aller Personenwagen im Kanton. Die Anteile für den ganzen Kanton hängen deshalb stark von diesen beiden Städten ab. Beim Vergleich der Gemeinden zählt dagegen jede Gemeinde gleich viel.
 - Wir haben nur den Kanton Zürich untersucht. Für die ganze Schweiz können die Ergebnisse anders aussehen.
 - Wir zählen, wie viele Autos es gibt, und nicht, wie viel sie fahren. Über Fahrleistung und Emissionen sagt die Auswertung nichts.
+
+## Fazit
+
+Unsere Frage war, ob die Anteile der Antriebsarten mit der Einwohnerdichte zusammenhängen und wie sich das von 2010 bis 2024 verändert hat.
+
+- **Ja, vor allem bei den Hybriden.** Je dichter eine Gemeinde besiedelt ist, desto höher ist ihr Hybridanteil. Spearman ρ liegt 2024 bei +0.69. In der höchsten Dichteklasse sind 10.9 % der Personenwagen Hybride, in der tiefsten 7.2 %.
+- **Benzin hat in dichten Gemeinden einen etwas kleineren Anteil** (ρ = -0.32).
+- **Bei Elektro gibt es kaum einen Zusammenhang** (ρ = +0.15). Elektroautos sind in dichten Gemeinden nicht deutlich häufiger als auf dem Land.
+- **Der Zusammenhang hat sich verändert.** Beim Hybridanteil wird er seit etwa 2018 deutlich stärker, von +0.28 auf +0.69. Beim Diesel hat er sich umgedreht, von +0.31 im Jahr 2010 auf -0.14 im Jahr 2024.
+- **Die Ergebnisse sind stabil.** Ohne die Flughafengemeinden ändert sich ρ um höchstens 0.02.
+
+Dicht besiedelte und ländliche Gemeinden unterscheiden sich also vor allem beim Hybridanteil und kaum beim Elektroanteil. Unsere Daten zeigen nur einen Zusammenhang und keine Ursache. Ob zum Beispiel Einkommen, Ladestationen oder Firmenwagen dahinterstecken, können wir damit nicht sagen. Ausserdem vergleichen wir Gemeinden und nicht einzelne Menschen.
