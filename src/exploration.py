@@ -1,3 +1,5 @@
+"""Schritt 5: Grafiken, Karten, Analysebericht"""
+
 from pathlib import Path
 
 import geopandas as gpd
@@ -10,6 +12,7 @@ from .clean import ANALYSE_ENDJAHR, ANALYSE_STARTJAHR
 from .transform import ANZAHL_GEMEINDEN, DICHTEKLASSEN, ausreisser_finden
 
 
+# Pfade und feste Werte
 PROJEKTVERZEICHNIS = Path(__file__).resolve().parents[1]
 GRENZEN = PROJEKTVERZEICHNIS / "data" / "geo" / "zuerich_gemeinden_2026.gpkg"
 GRENZEN_QUELLE = (
@@ -20,7 +23,7 @@ KOORDINATENSYSTEM = 2056  # Schweizer Landeskoordinaten LV95
 FLUGHAFEN_GEMEINDEN = ["Kloten", "Opfikon", "Rümlang"]
 QUELLE = "Daten BFS und swisstopo, eigene Berechnung"
 
-# Die vier Antriebsarten, die wir zeigen. Alle Hybride zählen zusammen.
+# Vier Antriebsarten, alle Hybride zusammen
 VIER_ANTRIEBE = {
     "Elektro": ["antrieb_elektrisch"],
     "Hybrid": ["antrieb_normal_hybrid", "antrieb_plugin_hybrid"],
@@ -28,13 +31,14 @@ VIER_ANTRIEBE = {
     "Diesel": ["antrieb_diesel"],
 }
 
-# Gleiche Farben in allen Grafiken. Die Farben sind auch bei Farbenblindheit unterscheidbar.
+# Feste Farben pro Antriebsart, farbenblind-tauglich
 FARBEN = {"Elektro": "#2a78d6", "Hybrid": "#eb6834", "Benzin": "#1baf7a", "Diesel": "#eda100"}
 GRAU = "#a3a29d"  # für das Vergleichsjahr 2010
 TEXT = "#0b0b0b"
 TEXT_GRAU = "#52514e"
 BLAUVERLAUF = LinearSegmentedColormap.from_list("blau", ["#cde2fb", "#86b6ef", "#3987e5", "#1c5cab", "#0d366b"])
 
+# Stil für alle Grafiken
 STIL = {
     "font.size": 10,
     "axes.titlesize": 11,
@@ -57,7 +61,7 @@ STIL = {
 # Hilfsfunktionen
 
 def vier_anteile(gemeinden):
-    """Anteil von Elektro, Hybrid, Benzin und Diesel am PKW-Bestand jeder Gemeinde in Prozent."""
+    """Anteile Elektro, Hybrid, Benzin, Diesel in % pro Gemeinde"""
     anteile = pd.DataFrame(index=gemeinden.index)
     for name, spalten in VIER_ANTRIEBE.items():
         anteile[name] = gemeinden[spalten].sum(axis=1) / gemeinden["pkw"] * 100
@@ -65,32 +69,33 @@ def vier_anteile(gemeinden):
 
 
 def spearman(x, y):
-    """Spearman ρ, berechnet als Korrelation der Ränge."""
+    """Spearman ρ = Korrelation der Ränge"""
     return x.rank().corr(y.rank())
 
 
 def zahl(wert):
-    """Zahl mit Schweizer Tausendertrennzeichen, z. B. 1'620'020."""
+    """Zahl mit Tausendertrennzeichen, z. B. 1'620'020"""
     return f"{round(wert):,}".replace(",", "'")
 
 
 def titel_und_quelle(fig, titel, untertitel):
-    """Fetter Titel mit der Kernaussage, grauer Untertitel und Quelle unten links."""
+    """Titel, Untertitel und Quelle"""
     hoehe = fig.get_figheight()
     fig.text(0.01, 1 - 0.1 / hoehe, titel, va="top", fontsize=13, fontweight="bold", color=TEXT)
     fig.text(0.01, 1 - 0.4 / hoehe, untertitel, va="top", color=TEXT_GRAU)
     fig.text(0.01, 0.005, QUELLE, va="bottom", fontsize=8, color=TEXT_GRAU)
-    # Platz für Titel oben und Quelle unten lassen
+    # Platz für Titel und Quelle
     fig.tight_layout(rect=(0, 0.04, 1, 1 - 0.75 / hoehe))
 
 
 def speichern(fig, datei):
+    """Als PNG speichern und schliessen"""
     fig.savefig(datei, dpi=180, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
 
 def linien_beschriften(ax, tabelle):
-    """Schreibt den Namen jeder Linie direkt an ihr Ende."""
+    """Name ans Ende jeder Linie"""
     for name in tabelle.columns:
         letzter_wert = tabelle[name].iloc[-1]
         ax.annotate(name, (tabelle.index[-1], letzter_wert), xytext=(6, 0),
@@ -100,8 +105,11 @@ def linien_beschriften(ax, tabelle):
 # Grafik 1: Antriebsanteile im Kanton
 
 def grafik_antriebsanteile_kanton(antriebe, ordner):
+    """Grafik 1: Antriebsanteile im Kanton"""
     tabelle = antriebe.pivot(index="Jahr", columns="Antriebsart", values="Fahrzeuge")
     alle_pkw = tabelle.sum(axis=1)
+
+    # Anteile in %
 
     anteile = pd.DataFrame(index=tabelle.index)
     anteile["Elektro"] = tabelle["Elektrisch"] / alle_pkw * 100
@@ -125,12 +133,14 @@ def grafik_antriebsanteile_kanton(antriebe, ordner):
 # Grafik 2 und 3: Karten
 
 def karte_zeichnen(karte, spalte, titel, untertitel, einheit, datei, logarithmisch=False):
+    """Karte, Gemeinden nach Wert eingefärbt"""
     fig, ax = plt.subplots(figsize=(8, 8.4))
+    # Log-Skala bei grosser Spannweite
     if logarithmisch:
         skala = LogNorm(vmin=karte[spalte].min(), vmax=karte[spalte].max())
         karte.plot(column=spalte, ax=ax, cmap=BLAUVERLAUF, norm=skala, legend=True,
                    edgecolor="white", linewidth=0.4, legend_kwds={"label": einheit, "shrink": 0.6})
-        # Gut lesbare Zahlen auf der Farbskala statt 10² und 10³
+        # Lesbare Zahlen statt 10² und 10³
         farbskala = fig.axes[-1]
         farbskala.minorticks_off()
         stufen = [100, 200, 500, 1000, 2000, 4000]
@@ -144,9 +154,12 @@ def karte_zeichnen(karte, spalte, titel, untertitel, einheit, datei, logarithmis
 
 
 def grafik_karten(aktuell, ordner):
+    """Grafik 2 und 3: Karten Dichte und Autos pro Kopf"""
+    # Grenzen einlesen und prüfen
     grenzen = gpd.read_file(GRENZEN, layer="gemeinden")
     if grenzen.crs.to_epsg() != KOORDINATENSYSTEM or len(grenzen) != ANZAHL_GEMEINDEN:
         raise ValueError(f"Erwartet werden {ANZAHL_GEMEINDEN} Gemeinden im Koordinatensystem {KOORDINATENSYSTEM}.")
+    # Grenzen + Kennzahlen über BFS-Nummer
     karte = grenzen.merge(aktuell, left_on="bfs_nummer", right_on="gemeinde_nr", how="left", validate="one_to_one")
     if karte["einwohner"].isna().any():
         raise ValueError("Nicht alle Gemeinden konnten kartiert werden.")
@@ -171,8 +184,9 @@ def grafik_karten(aktuell, ordner):
 # Grafik 4: Streudiagramme Dichte und Antriebsanteil
 
 def punkte_mit_trend(ax, dichte, anteil, jahr, farbe):
-    """Ein Punkt pro Gemeinde und eine Trendlinie auf der logarithmischen Dichteachse."""
+    """Punkte pro Gemeinde + Trendlinie"""
     ax.scatter(dichte, anteil, s=16, alpha=0.5, color=farbe, edgecolors="none")
+    # Trendlinie auf Log-Achse
     steigung, achsenabschnitt = np.polyfit(np.log10(dichte), anteil, 1)
     x = np.array([dichte.min(), dichte.max()])
     y = steigung * np.log10(x) + achsenabschnitt
@@ -180,16 +194,19 @@ def punkte_mit_trend(ax, dichte, anteil, jahr, farbe):
 
 
 def grafik_streudiagramme(gemeinden, ordner):
+    """Grafik 4: Streudiagramme Dichte und Anteil, 2010 und 2024"""
     start = gemeinden[gemeinden["Jahr"] == ANALYSE_STARTJAHR]
     ende = gemeinden[gemeinden["Jahr"] == ANALYSE_ENDJAHR]
 
     fig, achsen = plt.subplots(2, 2, figsize=(10, 8.4), sharex=True)
+    # Ein Feld pro Antriebsart, 2010 grau, 2024 farbig
     for ax, name in zip(achsen.flat, FARBEN):
         punkte_mit_trend(ax, start["einwohner_je_km2"], vier_anteile(start)[name], ANALYSE_STARTJAHR, GRAU)
         punkte_mit_trend(ax, ende["einwohner_je_km2"], vier_anteile(ende)[name], ANALYSE_ENDJAHR, FARBEN[name])
         ax.set_title(name)
         ax.set_xscale("log")
         ax.legend(fontsize=9, frameon=True, facecolor="white", edgecolor="none")
+    # Achsentitel nur unten und links
     for ax in achsen[1]:
         ax.set_xlabel("Einwohner pro km² (log)")
     for ax in achsen[:, 0]:
@@ -202,7 +219,7 @@ def grafik_streudiagramme(gemeinden, ordner):
 # Grafik 5: Spearman ρ über die Zeit
 
 def spearman_pro_jahr(gemeinden):
-    """Tabelle mit Spearman ρ zwischen Dichte und Antriebsanteil für jedes Jahr."""
+    """Spearman ρ pro Jahr und Antriebsart"""
     zeilen = {}
     for jahr, gruppe in gemeinden.groupby("Jahr"):
         anteile = vier_anteile(gruppe)
@@ -211,10 +228,11 @@ def spearman_pro_jahr(gemeinden):
 
 
 def grafik_spearman(gemeinden, ordner):
+    """Grafik 5: Spearman ρ über die Zeit"""
     korrelation = spearman_pro_jahr(gemeinden)
 
     fig, ax = plt.subplots(figsize=(9, 5.2))
-    ax.axhline(0, color=TEXT_GRAU, linewidth=1)
+    ax.axhline(0, color=TEXT_GRAU, linewidth=1)  # 0 = kein Zusammenhang
     for name in FARBEN:
         ax.plot(korrelation.index, korrelation[name], color=FARBEN[name], label=name)
     linien_beschriften(ax, korrelation)
@@ -230,28 +248,31 @@ def grafik_spearman(gemeinden, ordner):
 # Grafik 6: Antriebsanteile nach Dichteklasse
 
 def dichteklassen_bereiche(aktuell):
-    """Kleinste und grösste Dichte jeder Dichteklasse."""
+    """Min. und max. Dichte pro Dichteklasse"""
     return aktuell.groupby("dichteklasse", observed=True)["einwohner_je_km2"].agg(["min", "max"])
 
 
 def median_pro_dichteklasse(gemeinden_eines_jahres):
+    """Median der Anteile pro Dichteklasse"""
     anteile = vier_anteile(gemeinden_eines_jahres)
     return anteile.groupby(gemeinden_eines_jahres["dichteklasse"], observed=True).median()
 
 
 def grafik_dichteklassen(gemeinden, ordner):
+    """Grafik 6: Anteile nach Dichteklasse, 2010 und 2024"""
     start = gemeinden[gemeinden["Jahr"] == ANALYSE_STARTJAHR]
     ende = gemeinden[gemeinden["Jahr"] == ANALYSE_ENDJAHR]
     median_ende = median_pro_dichteklasse(ende).loc[DICHTEKLASSEN]
     median_start = median_pro_dichteklasse(start).loc[DICHTEKLASSEN]
     x = range(len(DICHTEKLASSEN))
 
+    # Ein Feld pro Antriebsart, 2024 farbig, 2010 grau
     fig, achsen = plt.subplots(1, 4, figsize=(14, 4.6))
     for ax, name in zip(achsen, FARBEN):
         for median, jahr, farbe in [(median_ende, ANALYSE_ENDJAHR, FARBEN[name]),
                                     (median_start, ANALYSE_STARTJAHR, GRAU)]:
             ax.plot(x, median[name], marker="o", markersize=7, color=farbe)
-            # Jahreszahl direkt an den letzten Punkt schreiben
+            # Jahreszahl am letzten Punkt
             ax.annotate(str(jahr), (x[-1], median[name].iloc[-1]), xytext=(8, 0),
                         textcoords="offset points", va="center", color=TEXT_GRAU)
         ax.set_title(name)
@@ -267,6 +288,7 @@ def grafik_dichteklassen(gemeinden, ordner):
 # Tabellen für den Bericht
 
 def markdown_tabelle(kopf, zeilen):
+    """Markdown-Tabelle"""
     text = "| " + " | ".join(kopf) + " |\n"
     text += "| " + " | ".join("---" for _ in kopf) + " |\n"
     for zeile in zeilen:
@@ -275,6 +297,7 @@ def markdown_tabelle(kopf, zeilen):
 
 
 def tabelle_kanton(antriebe):
+    """Tabelle: Bestand und Anteil pro Antriebsart 2024"""
     bestand = antriebe[antriebe["Jahr"] == ANALYSE_ENDJAHR].set_index("Antriebsart")["Fahrzeuge"]
     gesamt = bestand.sum()
     werte = {
@@ -289,6 +312,7 @@ def tabelle_kanton(antriebe):
 
 
 def tabelle_dichteklassen(aktuell):
+    """Tabelle: Dichtebereich und Median pro Dichteklasse"""
     median = median_pro_dichteklasse(aktuell)
     bereiche = dichteklassen_bereiche(aktuell)
     zeilen = []
@@ -300,11 +324,14 @@ def tabelle_dichteklassen(aktuell):
 
 
 def tabelle_ausreisser(aktuell):
+    """Tabelle: Ausreisser pro Kennzahl"""
+    # Alle Kennzahlen, Gemeindename als Index
     kennzahlen = vier_anteile(aktuell).add_prefix("Anteil ")
     kennzahlen.insert(0, "Einwohnerdichte", aktuell["einwohner_je_km2"])
     kennzahlen.insert(1, "Autos pro Kopf", aktuell["pkw_je_1000_einwohner"])
     kennzahlen.index = aktuell["Gemeinde"]
 
+    # Ausreisser pro Kennzahl, grösster Wert zuerst
     zeilen = []
     for kennzahl in kennzahlen.columns:
         auffaellig = ausreisser_finden(kennzahlen[kennzahl]).sort_values(ascending=False)
@@ -314,7 +341,8 @@ def tabelle_ausreisser(aktuell):
 
 
 def tabelle_robustheit(aktuell):
-    """Spearman ρ mit und ohne Flughafengemeinden und die grösste Abweichung."""
+    """Tabelle: Spearman ρ mit und ohne Flughafengemeinden"""
+    # Ohne Kloten, Opfikon, Rümlang
     ohne = aktuell[~aktuell["Gemeinde"].isin(FLUGHAFEN_GEMEINDEN)]
     zeilen = []
     groesste_abweichung = 0
@@ -330,12 +358,14 @@ def tabelle_robustheit(aktuell):
 # Bericht
 
 def bericht_schreiben(gemeinden, antriebe, datei):
+    """Analysebericht als Markdown"""
     aktuell = gemeinden[gemeinden["Jahr"] == ANALYSE_ENDJAHR]
     autos = aktuell["pkw"].sum()
     einwohner = aktuell["einwohner"].sum()
     robustheit, abweichung = tabelle_robustheit(aktuell)
     start, ende = ANALYSE_STARTJAHR, ANALYSE_ENDJAHR
 
+    # Platzhalter in {} werden mit Zahlen gefüllt
     text = f"""# Analysebericht Kanton Zürich
 
 ## Daten
@@ -438,7 +468,7 @@ Die grösste Abweichung beträgt {abweichung:.2f}. Die Ausreisser verändern das
 
 
 def erstelle_exploration(gemeinden, antriebe, output_dir=None):
-    """Speichert die sechs Grafiken und den Analysebericht im Ordner outputs/."""
+    """Sechs Grafiken und Bericht in outputs/"""
     if output_dir is None:
         output_dir = PROJEKTVERZEICHNIS / "outputs"
     output_dir = Path(output_dir)
@@ -446,6 +476,7 @@ def erstelle_exploration(gemeinden, antriebe, output_dir=None):
     ordner.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update(STIL)
 
+    # Grafiken, dann Bericht
     aktuell = gemeinden[gemeinden["Jahr"] == ANALYSE_ENDJAHR]
     grafik_antriebsanteile_kanton(antriebe, ordner)
     grafik_karten(aktuell, ordner)
