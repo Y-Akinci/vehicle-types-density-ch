@@ -2,6 +2,18 @@
 
 Fahren die Menschen in dicht besiedelten Gemeinden andere Autos als auf dem Land? Um das herauszufinden, schauen wir uns die 160 Gemeinden im Kanton Zürich von 2010 bis 2024 an. Für jede Gemeinde wissen wir, wie viele Personenwagen es gibt, welchen Antrieb sie haben und wie dicht die Gemeinde besiedelt ist. Daraus erstellt die Pipeline Grafiken, Karten und einen kurzen Bericht.
 
+## Daten
+
+Alle Daten liegen bereits im Repository. Du musst nichts herunterladen. Die drei Rohdateien in `data/raw/` stammen vom Bundesamt für Statistik (BFS).
+
+| Datei | Inhalt | Quelle |
+| --- | --- | --- |
+| `Antriebsarten_nach_Gemeinden.csv` | Fahrzeuge nach Gemeinde, Fahrzeuggruppe und Treibstoff, 2010 bis 2024 | [BFS Strassenfahrzeugbestand](https://www.bfs.admin.ch/asset/de/px-x-1103020100_111) |
+| `Einwohner_nach_Gemeinden.csv` | Ständige Wohnbevölkerung nach Gemeinde und Jahr | [BFS STAT-TAB Bevölkerung](https://www.pxweb.bfs.admin.ch/pxweb/de/px-x-0102010000_104/-/px-x-0102010000_104.px) |
+| `Geographische_Kennzahlen.csv` | Fläche, Kanton und Bezirk jeder Gemeinde, Gemeindestand 2026 | [BFS Geographische Kennzahlen](https://www.agvchapp.bfs.admin.ch/de/kennzahlen/results?IncArea=True&SnapshotDate=01.01.2026&Unit=Communes) |
+
+Wer die Dateien neu herunterladen will, lädt sie über die Links oben als CSV herunter und speichert sie unter dem gleichen Namen in `data/raw/`. Woher die Gemeindegrenzen für die Karten kommen, steht weiter unten.
+
 ## Pipeline starten
 
 Du brauchst Python 3.11 oder neuer. Führe diese Befehle im Projektordner aus.
@@ -15,7 +27,41 @@ python -m src.pipeline
 
 Unter Windows aktivierst du die Umgebung mit `.venv\Scripts\Activate.ps1` statt mit `source`.
 
+## Pipeline mit Snakemake
+
+Die Pipeline lässt sich auch mit [Snakemake](https://snakemake.readthedocs.io) starten. Snakemake schaut nach, ob sich die Rohdaten geändert haben, und rechnet nur dann neu. Die Regeln stehen im `Snakefile`.
+
+```bash
+snakemake --cores 1
+```
+
+Mit `snakemake -n` siehst du vorher, was Snakemake ausführen würde, ohne etwas zu rechnen. Snakemake erzeugt die bereinigten Daten in `data/processed/`. Die Grafiken und den Bericht erzeugt `python -m src.pipeline`.
+
+## Aufbau des Projekts
+
+```text
+data/raw/          Rohdaten vom BFS
+data/geo/          Gemeindegrenzen Kanton Zürich
+data/processed/    bereinigte Daten, wird von der Pipeline erzeugt
+src/               Code der Pipeline
+notebooks/         Notizen und erste Auswertungen
+outputs/           Grafiken und Analysebericht
+tests/             Tests
+Snakefile          Regeln für Snakemake
+```
+
+Die Pipeline besteht aus einzelnen Schritten, jeder in einer eigenen Datei in `src/`.
+
+1. `load.py` liest die drei Rohdateien ein.
+2. `clean.py` entfernt Anführungszeichen, löst die BFS-Gemeindenummer heraus und bringt alle Daten auf den Gemeindestand 2026.
+3. `merge.py` verbindet die drei Dateien über die BFS-Nummer.
+4. `transform.py` filtert den Kanton Zürich und berechnet Dichte, Anteile und Dichteklassen.
+5. `exploration.py` erstellt die Grafiken und den Bericht.
+6. `pipeline.py` ruft alle Schritte nacheinander auf. Die Funktion `run_pipeline` nimmt den Ordner der Rohdaten und den Ordner für die Ergebnisse als Parameter.
+
 ## Was dabei entsteht
+
+Die bereinigten Daten landen in `data/processed/`. In `gemeinden.csv` steht für jede Gemeinde und jedes Jahr eine Zeile mit Einwohnern, Dichte, Personenwagen und Antriebsanteilen. In `antriebsarten.csv` steht die Zahl der Personenwagen pro Jahr und Antriebsart für den ganzen Kanton.
 
 Alle Grafiken landen im Ordner `outputs/figures/`. Es sind sechs Grafiken.
 
