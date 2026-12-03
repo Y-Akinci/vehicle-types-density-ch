@@ -72,7 +72,7 @@ Alle Grafiken landen im Ordner `outputs/figures/`. Es sind sechs Grafiken.
 5. Wie stark der Antriebsanteil in jedem Jahr mit der Dichte zusammenhängt.
 6. Die Antriebsanteile in vier gleich grossen Dichteklassen, 2024 im Vergleich zu 2010.
 
-Ausserdem schreibt die Pipeline den Bericht `outputs/analysebericht.md`. Er zeigt alle Grafiken, erklärt sie und nennt die Grenzen der Auswertung.
+Ausserdem schreibt die Pipeline den Bericht `outputs/analysebericht.md`. Er zeigt alle Grafiken, erklärt sie, nennt die Grenzen der Auswertung und beantwortet im Fazit unsere Frage.
 
 ## Begriffe
 
